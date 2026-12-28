@@ -1,7 +1,7 @@
 """Kaggle notebook runner for the GPU part of the audit (MCF, TSRNet, STAE).
 Paste into ONE notebook cell (Accelerator: GPU T4 x2, Internet: On) and use Save Version -> Save & Run All.
 Inputs to attach: PTB-XL v1.0.3 (records500 + ptbxl_database.csv), the code package built by
-scripts/build_kaggle_package.sh, and the output of kaggle/kaggle_prep.py (preprocessing cache).
+setup/build_kaggle_package.sh, and the output of kaggle/kaggle_prep.py (preprocessing cache).
 
 Set SESSION below to 1..5; together the five blocks are exactly the runs reported in the paper.
 Jobs are shared between the two GPUs; finished jobs are skipped, so a block can be re-run safely.

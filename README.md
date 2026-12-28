@@ -134,7 +134,7 @@ Run from the repository root; outputs are written to `results/`. All steps run o
 | Age, device and rhythm confounds | `scripts/b1_confounds.py` |
 | Frequency response of the released filter chain | `scripts/e1_filter_response.py` |
 | Labels and record IDs of the localization benchmark | `scripts/g1_benchmark_labels.py`, `g2_benchmark_ids.py`, `g3_benchmark_ids_full.py` |
-| Evaluate the released MCF checkpoint | `scripts/m0_check_equivalence.py`, `m1_reproduce_checkpoint.py`, `m2_checkpoint_localization.py` |
+| Evaluate the released MCF checkpoint | `scripts/m0_check_equivalence.py`, `m1_reproduce_checkpoint.py`, `m2_checkpoint_localization.py`, `m3_checkpoint_detection.py` |
 | Reference baselines: PCA, small autoencoder, age-only, device-only | `scripts/c1_build_cache.py`, `l1_local_baselines.py` |
 | Noise, filter and normalization sensitivity of the baselines | `scripts/l2_sensitivity.py` |
 | Training and scoring of MCF, TSRNet and STAE (GPU, Kaggle) | `kaggle/` (see `kaggle/README.md`) |
@@ -144,6 +144,39 @@ Run from the repository root; outputs are written to `results/`. All steps run o
 
 Score files are written to `results/scores/<method>__<split>__<condition>__seed<k>.csv` and can be passed directly
 to `evaluate.py`.
+
+Several scripts use the output of earlier ones, so run them in this order:
+
+```bash
+python scripts/c1_build_cache.py             # filtered signals of all records, 5 GB
+python scripts/f0_fingerprints.py
+python scripts/s0_train_ids.py
+python scripts/s0_test_ids.py
+python scripts/g1_benchmark_labels.py
+python scripts/g2_benchmark_ids.py
+python scripts/g3_benchmark_ids_full.py
+python scripts/s1_build_splits.py
+python scripts/a1_hashseed_sweep.py
+python scripts/b1_confounds.py
+python scripts/e1_filter_response.py
+python scripts/p1_matching_composition.py
+
+python scripts/m0_check_equivalence.py       # released MCF checkpoint
+for v in val_normals bench_released bench_normals_filtered test_released; do
+  python scripts/m1_reproduce_checkpoint.py --variant $v
+done
+python scripts/m2_checkpoint_localization.py
+python scripts/m3_checkpoint_detection.py    # AUROC 0.860 as coded, 0.824 as described in the MCF paper
+
+python scripts/l1_local_baselines.py --bench # reference baselines, several hours on a CPU
+python scripts/l2_sensitivity.py             # several hours on a CPU
+```
+
+`splits/` already contains the output of the split and ID scripts; re-running them writes the same files.
+
+**What to expect.** The metrics, splits and audit measurements are deterministic. Retrained networks can differ slightly
+from the released scores between machines, library versions and GPUs, so compare them with the confidence intervals over
+seeds. The released `scores/` give the numbers of the detection table exactly.
 
 ### Notes
 
@@ -168,14 +201,10 @@ to `evaluate.py`.
 
 ## Citation
 
-```bibtex
-@inproceedings{akter2027ptbxlaudit,
-  author    = {Akter, Sanjida and Al Mamun, Shamim},
-  title     = {Is It the Heart or the Age? An Audit of the {PTB-XL} {ECG} Anomaly Detection Benchmark with an Age-Matched Evaluation Protocol},
-  booktitle = {7th International Conference on Electrical Engineering and Information \& Communication Technology (ICEEICT)},
-  year      = {2027},
-  note      = {Conditionally accepted}
-}
-```
+The paper describing this work is under revision; citation details will be added here after publication. Until then,
+please cite this repository:
+
+> Sanjida Akter and Shamim Al Mamun, "PTB-XL ECG anomaly detection audit: splits and age-matched evaluation protocol",
+> GitHub, 2026. https://github.com/SanjidaRiti/ptbxl-ad-audit
 
 Please also cite PTB-XL, PhysioNet and the methods you evaluate. Questions and problems: please open an issue.
