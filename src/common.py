@@ -5,7 +5,6 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-# Locations of downloaded inputs (see README). Override with environment variables if stored elsewhere.
 PTBXL = Path(os.environ.get("PTBXL_DIR", ROOT / "data" / "ptb-xl-1.0.3"))
 EXTERNAL = Path(os.environ.get("EXTERNAL_DIR", ROOT / "external"))
 SPLITS = ROOT / "splits"
@@ -16,7 +15,6 @@ FIGS = ROOT / "figures"
 for _d in (TABLES, RAW, FIGS, RESULTS / "scores"):
     _d.mkdir(parents=True, exist_ok=True)
 
-# SCP rhythm statements other than sinus rhythm, plus ectopy/beat-level form statements.
 RHYTHM_NONSINUS = ["SBRAD", "STACH", "SARRH", "AFIB", "AFLT", "SVTAC", "PSVT", "SVARR",
                    "PACE", "BIGU", "TRIGU"]
 ECTOPY = ["PVC", "PAC", "BIGU", "TRIGU"]

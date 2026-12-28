@@ -8,7 +8,7 @@ from common import EXTERNAL, TABLES, RAW
 B = EXTERNAL / "ECGAD_drive/benchmark"
 X = np.load(B / "benchmark_data.npy", mmap_mode="r"); Y = np.load(B / "benchmark_label.npy", mmap_mode="r")
 print(X.shape, X.dtype, Y.shape, Y.dtype, np.unique(Y[:20]))
-Yc = np.asarray(Y[:, 100:4900, :])                       # region scored by test.py
+Yc = np.asarray(Y[:, 100:4900, :])
 pos = Yc.reshape(len(Yc), -1).sum(1)
 pos_full = np.asarray(Y).reshape(len(Y), -1).sum(1)
 frac = pos / Yc[0].size

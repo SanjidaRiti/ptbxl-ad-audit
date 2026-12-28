@@ -50,7 +50,6 @@ def P(*a):
     s = " ".join(str(x) for x in a); print(s, flush=True); log.write(s + "\n"); log.flush()
 
 
-# ----------------------------------------------------------------------------- preprocessing
 def ecgad_filter(x):
     out = np.empty_like(x)
     for l in range(x.shape[1]):
@@ -105,13 +104,12 @@ def noisy_one(job):
     return y.astype(np.float32), rpeaks(y[:, 1])[0]
 
 
-# ----------------------------------------------------------------------------- data
 db = pd.read_csv(ROOT / "ptbxl_database.csv", index_col="ecg_id")
 assert len(db) == 21799, "expects PTB-XL v1.0.3 (21799 records)"
 if A.prep:
     sp = None
 elif A.split == "S0":
-    sp = pd.read_csv(PKG / "splits/S0.csv")[["ecg_id", "subset", "label"]]      # released train (no val) + released test
+    sp = pd.read_csv(PKG / "splits/S0.csv")[["ecg_id", "subset", "label"]]
 else:
     sp = pd.read_csv(PKG / f"splits/{A.split}.csv")
 def smoke_subset(d):
@@ -185,7 +183,7 @@ def load_data():
             SIG[e], R_MM[e], R_RAW[e], OK[e] = r
         P(f"loaded {len(uniq)} records in {time.time() - t0:.0f}s (no cache)")
     P(f"heartpy failures {sum(not v for v in OK.values())}")
-    tr_ids = sp[sp.subset == "train"].ecg_id.values                              # duplicates kept for S0 (as released)
+    tr_ids = sp[sp.subset == "train"].ecg_id.values
     ev = sp[sp.subset != "train"].reset_index(drop=True)
 
 
@@ -193,7 +191,6 @@ def valid_beats(r):
     return [int(v) for v in r if 200 < v < 4800 - 400]
 
 
-# ----------------------------------------------------------------------------- models
 def import_method():
     if A.method == "mcf":
         sys.path.insert(0, str(PKG / "ECGAD")); from model import MCF
@@ -205,7 +202,6 @@ def import_method():
     return TSRNet(enc_in=12)
 
 
-# authors' optimiser settings and epoch loops: MCF range(1, E+1); TSRNet and STAE range(0, E+1) (51 epochs)
 HP = {"mcf": dict(lr=1e-4, wd=1e-5, first_epoch=1), "tsrnet": dict(lr=1e-4, wd=1e-5, first_epoch=0),
       "stae": dict(lr=5e-5, wd=1e-4, first_epoch=0)}
 
@@ -223,7 +219,7 @@ def minmax_t(x):
     return 2 * (x - mn) / (mx - mn) - 1
 
 
-def spectrogram(x):  # x (4800, 12) -> (63, 78, 12), as TSRNet dataloader
+def spectrogram(x):
     _, _, Z = stft(x.transpose(1, 0), fs=500, window="hann", nperseg=125)
     return np.abs(Z).transpose(1, 2, 0).astype(np.float32)
 
@@ -239,7 +235,7 @@ class TrainDS(torch.utils.data.Dataset):
 
     def __getitem__(s, i):
         e = s.ids[i]; x = s.X[e]
-        if A.method == "mcf":                       # dataloader.TrainSet: random beat with 200 < R < 4400
+        if A.method == "mcf":
             r = random.choice(s.R[e])
             beat = minmax(x[r - 140:r + 340].astype(np.float64)).astype(np.float32)
             return beat, x[100:4900]
@@ -260,7 +256,7 @@ def train(model):
     opt = torch.optim.AdamW(model.parameters(), lr=hp_["lr"], weight_decay=hp_["wd"])
     hist = []
     for ep in range(hp_["first_epoch"], A.epochs + 1):
-        lr = hp_["lr"] * 0.5 * (1. + math.cos(math.pi * ep / A.epochs))      # adjust_learning_rate (called before each epoch)
+        lr = hp_["lr"] * 0.5 * (1. + math.cos(math.pi * ep / A.epochs))
         for pg in opt.param_groups: pg["lr"] = lr
         model.train(); tot, n, t0 = 0.0, 0, time.time()
         for b in dl:
@@ -295,7 +291,6 @@ def train(model):
     json.dump(hist, open(OUT / "train_loss.json", "w"))
 
 
-# ----------------------------------------------------------------------------- scoring
 @torch.no_grad()
 def score_mcf(model, x, r, want_map=False, chunk=24):
     ori = torch.as_tensor(x, dtype=torch.float32, device=DEV)[None]; g = ori[:, 100:4900]; trend = generate_trend(g)
@@ -391,7 +386,7 @@ def track_epoch(model, ep):
     t0 = time.time(); d, _ = score_eval(model, "released"); model.train()
     d.to_csv(OUT / f"scores_epoch{ep:03d}.csv", index=False)
     tr = json.load(open(OUT / "tracking.json")) if (OUT / "tracking.json").exists() else []
-    va = auroc_of(d, "val") if (d.subset == "val").any() else None          # S0 has no validation fold
+    va = auroc_of(d, "val") if (d.subset == "val").any() else None
     tr.append(dict(epoch=ep, val_auroc=va, test_auroc=auroc_of(d, "test"), secs=time.time() - t0))
     json.dump(tr, open(OUT / "tracking.json", "w"), indent=1)
     P(f"[track epoch {ep}] val AUROC {va if va is None else round(va, 4)}  test AUROC {tr[-1]['test_auroc']:.4f}  {time.time() - t0:.0f}s")

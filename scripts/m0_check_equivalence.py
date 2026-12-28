@@ -13,7 +13,6 @@ T = np.load(EXTERNAL / "ECGAD_drive/data/test.npy", mmap_mode="r")
 for i in [0, 1, 1500]:
     x = np.asarray(T[i]); r, ok = rpeaks(x[:, 1])
     t0 = time.time(); comp, _ = score_record(model, x, r, dev); t1 = time.time()
-    # literal port
     ori = torch.tensor(x, dtype=torch.float32)[None]; g = ori[:, 100:4900]; trend = generate_trend(g)
     res = []
     with torch.no_grad():

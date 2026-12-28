@@ -9,7 +9,7 @@ FS = 500
 
 
 def load_raw(filename_hr):
-    return wfdb.rdsamp(str(PTBXL / filename_hr))[0].astype(np.float64)  # (5000, 12) mV
+    return wfdb.rdsamp(str(PTBXL / filename_hr))[0].astype(np.float64)
 
 
 def ecgad_filter(x):
@@ -34,7 +34,7 @@ def bandpass(x, lo=None, hi=None, notch=None, order=2):
 
 
 FILTERS = {
-    "ecgad": ecgad_filter,                                  # 1-25 Hz (notch is a no-op)
+    "ecgad": ecgad_filter,
     "none": lambda x: x - np.median(x, 0),
     "diag_0.5-40": lambda x: bandpass(x, 0.5, 40),
     "diag_0.05-150": lambda x: bandpass(x, 0.05, 150),
@@ -61,7 +61,7 @@ def fallback_rpeaks(lead):
     y = bandpass(lead[:, None], 5, 20)[:, 0]
     env = np.convolve(np.diff(y, prepend=y[0]) ** 2, np.ones(60) / 60, mode="same")
     cand, _ = find_peaks(env, height=0.3 * np.percentile(env, 99), distance=int(0.3 * FS))
-    w = int(0.08 * FS)  # snap to the largest |signal| within +-80 ms
+    w = int(0.08 * FS)
     return np.array([max(0, c - w) + int(np.argmax(np.abs(lead[max(0, c - w):c + w]))) for c in cand], int)
 
 

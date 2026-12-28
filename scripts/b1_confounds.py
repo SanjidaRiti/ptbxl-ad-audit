@@ -9,7 +9,7 @@ from stats import auroc, auprc
 
 df, scp = load_meta()
 df["sup"] = df.scp_codes.apply(lambda c: superclasses(c, scp))
-df["age_c"] = df.age.where(df.age < 300, 90)          # >89 stored as 300 (v1.0.2+)
+df["age_c"] = df.age.where(df.age < 300, 90)
 df["dev"] = df.device.apply(device_group)
 has_sup = df.sup.apply(len) > 0
 pure_norm = df.sup.apply(lambda s: s == ["NORM"])
@@ -21,7 +21,6 @@ for name, amb_label in [("ambiguous_as_normal", 0), ("ambiguous_as_anomalous", 1
     y = np.where(pure_norm[test.index], 0, 1); y[amb[test.index].values] = amb_label
     a = test.age_c.values
     out[f"age_only_{name}"] = dict(n=len(y), n_anom=int(y.sum()), auroc=auroc(y, a), auprc=auprc(y, a))
-    # device probe: P(anomalous | device family) fitted on folds 1-9 (labels), applied to fold 10
     tr = df[(df.strat_fold != 10) & has_sup]
     ytr = np.where(pure_norm[tr.index], 0, 1); ytr[amb[tr.index].values] = amb_label
     rate = pd.Series(ytr, index=tr.index).groupby(tr.dev).mean()
@@ -29,12 +28,10 @@ for name, amb_label in [("ambiguous_as_normal", 0), ("ambiguous_as_anomalous", 1
     out[f"device_probe_{name}"] = dict(auroc=auroc(y, sdev), auprc=auprc(y, sdev), anomaly_rate_by_device_train=rate.round(3).to_dict())
     out[f"age_plus_device_rank_{name}"] = dict(auroc=auroc(y, pd.Series(a).rank().values + pd.Series(sdev).rank().values))
 
-# Age distribution tables
 test["label_amb_anom"] = np.where(pure_norm[test.index], 0, 1)
 age_tab = test.groupby("label_amb_anom").age_c.describe()
 age_tab.to_csv(TABLES / "1b_age_by_label_test.csv")
 
-# 1c device shift: device x fold-split x label
 df["split"] = np.where(df.strat_fold == 10, "test(f10)", np.where(df.strat_fold == 9, "f9", "train(f1-8)"))
 df["lab"] = np.where(pure_norm, "NORM-only", np.where(amb, "NORM+other", np.where(has_sup, "abnormal", "no-superclass")))
 dev_tab = pd.crosstab([df.dev], [df.split, df.lab])
@@ -43,12 +40,10 @@ dev_rate = df[has_sup].groupby("dev").apply(lambda g: pd.Series(dict(n=len(g), f
              median_age=g.age_c.median(), year_min=g.recording_date.str[:4].min(), year_max=g.recording_date.str[:4].max())))
 dev_rate.to_csv(TABLES / "1c_device_normal_rate.csv")
 print(dev_rate)
-# year confound
 df["year"] = df.recording_date.str[:4].astype(int)
 yr = pd.crosstab(df.year, df.dev)
 yr.to_csv(TABLES / "1c_device_by_year.csv")
 
-# 1d: codes inside the normal class. Training normals under the released rule = NORM-first (any of 445 amb + pure)
 sr = df[pure_norm]
 code_counts = {}
 for codes in sr.scp_codes:

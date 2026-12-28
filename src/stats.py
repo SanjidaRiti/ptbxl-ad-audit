@@ -8,7 +8,7 @@ def boot_ci(y, s, metric=roc_auc_score, n=2000, seed=0):
     rng = np.random.default_rng(seed)
     est = metric(y, s); vals = []
     idx_pos = np.where(y == 1)[0]; idx_neg = np.where(y == 0)[0]
-    for _ in range(n):  # stratified bootstrap keeps class balance
+    for _ in range(n):
         b = np.concatenate([rng.choice(idx_pos, len(idx_pos)), rng.choice(idx_neg, len(idx_neg))])
         vals.append(metric(y[b], s[b]))
     lo, hi = np.percentile(vals, [2.5, 97.5])

@@ -41,12 +41,11 @@ summ["S1"] = make("S1", pure)
 s2_norm = pure & (rhy.apply(len) == 0) & (ect.apply(len) == 0)
 summ["S2"] = make("S2", s2_norm)
 
-# S0 test from released arrays
-if (RAW / "S0_test_mapping.csv").exists():       # produced by s0_test_ids.py (needs the released MCF arrays)
+if (RAW / "S0_test_mapping.csv").exists():
     m = pd.read_csv(RAW / "S0_test_mapping.csv")
     s0t = pd.DataFrame(dict(ecg_id=m.ecg_id, subset="test", label=m.label, released_row=m.row))
     s0t.to_csv(SPLITS / "S0_test.csv", index=False)
-else:                                             # otherwise use the released split file
+else:
     s0t = pd.read_csv(SPLITS / "S0_test.csv")
 print({k: v.to_dict() for k, v in summ.items()})
 json.dump(dict(nonsinus_rhythm_codes=nonsinus, ectopy_codes=ECTOPY,

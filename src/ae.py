@@ -24,7 +24,7 @@ def train_ae(Xtr, Xva, seed, max_epochs=60, patience=8):
         m.train()
         for idx in torch.randperm(len(Xtr_t), generator=g).split(64):
             loss = ((m(Xtr_t[idx]) - Xtr_t[idx]) ** 2).mean(); opt.zero_grad(); loss.backward(); opt.step()
-        vl = float(err_ae(m, Xva).mean()); hist.append(vl)          # validation NORMALS only
+        vl = float(err_ae(m, Xva).mean()); hist.append(vl)
         if vl < best - 1e-5:
             best, bad, best_state = vl, 0, {k: v.clone() for k, v in m.state_dict().items()}
         else:

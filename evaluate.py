@@ -23,7 +23,7 @@ def read_runs(paths, split):
         d = pd.read_csv(p)
         if not {"ecg_id", "score"} <= set(d.columns):
             raise SystemExit(f"{p}: needs columns ecg_id and score")
-        d = d[["ecg_id", "score"]].drop_duplicates()                   # identical repeats are harmless
+        d = d[["ecg_id", "score"]].drop_duplicates()
         if d.ecg_id.duplicated().any():
             raise SystemExit(f"{p}: {int(d.ecg_id.duplicated().sum())} records have several different scores; give one per record")
         d["score"] = pd.to_numeric(d.score, errors="coerce").replace([np.inf, -np.inf], np.nan)
@@ -86,7 +86,6 @@ def main():
     age_ref = roc_auc_score(te.label, te.age)
     print(f"  {'age-only reference':20s} AUROC {age_ref:.3f}, age-matched 0.500 (by construction)")
 
-    # paired tests on the records scored by every run
     ids = set(te.ecg_id)
     for r in A:
         ids &= set(r[(r.subset == "test") & r.score.notna()].ecg_id)
@@ -104,7 +103,7 @@ def main():
                                  t.patient_id.values, n_boot=a.n_boot)
         for kind, (d, lo, hi, p) in res_p.items():
             lines.append((f"vs {name}", kind, d, lo, hi, p))
-    adj = np.empty(len(lines))                                       # Holm within each metric, as in the paper
+    adj = np.empty(len(lines))
     for kind in {l[1] for l in lines}:
         k = [i for i, l in enumerate(lines) if l[1] == kind]; adj[k] = holm([lines[i][-1] for i in k])
     print(f"\npaired bootstrap ({a.n_boot} replicates, {t.patient_id.nunique()} patients, {len(ids)} records), difference of seed-averaged AUROC:")

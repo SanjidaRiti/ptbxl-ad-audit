@@ -9,8 +9,8 @@ agg = scp[scp.diagnostic == True]
 out = {"train_norm": [], "test": {}}
 for eid, row in df.iterrows():
     tmp = [agg.loc[k].diagnostic_class for k in row.scp_codes.keys() if k in agg.index]
-    item = list(set(tmp))                      # exactly as in preprocess.py
-    if len(item) == 0:                         # IndexError -> except -> record skipped
+    item = list(set(tmp))
+    if len(item) == 0:
         continue
     if row.strat_fold != 10:
         if item[0] == "NORM":

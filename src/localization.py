@@ -3,7 +3,7 @@ import numpy as np, pandas as pd
 from sklearn.metrics import roc_auc_score
 from common import EXTERNAL, RAW
 
-FOCAL_MAX_FRAC = 0.20   # focal subset: labelled ECGs with < 20 % of scored points positive
+FOCAL_MAX_FRAC = 0.20
 
 
 def labels():
@@ -45,7 +45,6 @@ def evaluate_maps(maps, thr=None, n_boot=1000, seed=0):
             out[f"per_record_{col}_{sub}_lo"], out[f"per_record_{col}_{sub}_hi"] = map(float, np.percentile(bs, [2.5, 97.5]))
     out["n_labelled"] = int(lab.sum()); out["n_focal"] = int(per.focal.sum())
     out["n_all_points_positive_excluded_from_auc"] = int(per.auc.isna().sum())
-    # how much of the pooled AUC comes from comparing points across records: record-level mean-score AUC
     rec_score = maps.reshape(len(maps), -1).mean(1)
     out["record_level_auc_meanmap_labelled_vs_unlabelled"] = roc_auc_score(lab.astype(int), rec_score)
     return out, per

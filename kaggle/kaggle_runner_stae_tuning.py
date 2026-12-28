@@ -9,9 +9,9 @@ Plan (fixed before running):
 import glob, json, os, subprocess, sys, time
 from pathlib import Path
 
-SMOKE = os.environ.get("STAE_SMOKE") == "1"                 # local pipeline test only
+SMOKE = os.environ.get("STAE_SMOKE") == "1"
 WORK = Path(os.environ.get("STAE_WORK", "/kaggle/working"))
-LRS = [1e-5, 2e-5, 5e-5, 1e-4, 2e-4, 5e-4]                  # 5e-5 = authors' setting; weight decay stays at the authors' 1e-4
+LRS = [1e-5, 2e-5, 5e-5, 1e-4, 2e-4, 5e-4]
 SEARCH_SEEDS, FINAL_SEEDS = [0, 1], [10, 11, 12, 13, 14]
 EPOCHS, CHECK = 20, [1, 2, 3, 5, 7, 10, 15, 20]
 if SMOKE: LRS, FINAL_SEEDS, EPOCHS, CHECK = [5e-5, 2e-4], [10, 11], 2, [1, 2]
@@ -20,7 +20,7 @@ WORKER = r'''
 import json, math, random, sys, time
 from pathlib import Path
 cfg = json.loads(sys.argv[1]) if sys.argv[1].startswith("{") else None
-if cfg:                                                     # main process (data-loader workers inherit the rewritten argv)
+if cfg:
     sys.path.insert(0, cfg["pkg"])
     sys.argv = ["audit_gpu.py", "--method", "stae", "--split", "S1", "--seed", str(cfg["seed"]), "--ptbxl", cfg["ptb"],
                 "--pkg", cfg["pkg"], "--out", cfg["out"], "--gpu", str(cfg["gpu"]), "--workers", "2"] + (["--smoke"] if cfg["smoke"] else [])
@@ -30,7 +30,7 @@ import audit_gpu as G
 
 def main():
     out = Path(cfg["out"]); G.load_data()
-    if cfg["stage"] == 1:                                   # the test set is dropped here, so it cannot be scored
+    if cfg["stage"] == 1:
         G.ev = G.ev[G.ev.subset == "val"].reset_index(drop=True)
     ds = G.TrainDS(G.tr_ids); g = torch.Generator(); g.manual_seed(cfg["seed"])
     dl = torch.utils.data.DataLoader(ds, batch_size=32, shuffle=True, num_workers=2, pin_memory=True,
@@ -38,7 +38,7 @@ def main():
     model = G.import_method().to(G.DEV)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg["lr"], weight_decay=G.HP["stae"]["wd"])
     val = {}
-    for ep in range(cfg["stop"]):                           # same loss, masking and schedule form as audit_gpu.train
+    for ep in range(cfg["stop"]):
         lr = cfg["lr"] * 0.5 * (1 + math.cos(math.pi * ep / cfg["epochs"]))
         for pg in opt.param_groups: pg["lr"] = lr
         model.train(); tot = n = 0; t0 = time.time()

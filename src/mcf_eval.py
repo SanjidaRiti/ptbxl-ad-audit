@@ -5,7 +5,7 @@ import numpy as np, torch, torch.nn.functional as F
 from scipy.ndimage import gaussian_filter
 from common import EXTERNAL
 sys.path.insert(0, str(EXTERNAL / "ECGAD"))
-from model import MCF  # noqa: E402
+from model import MCF
 
 MASK_RATIO = 30
 CUTIDX = [20, 70, 120, 170, 220]
@@ -34,7 +34,7 @@ def generate_trend(ecg):
     return 2 * (res - mn) / (mx - mn) - 1
 
 
-def minmax_t(x):  # utils.normalize on (B, T, 12)
+def minmax_t(x):
     mn = x.amin(1, keepdim=True); mx = x.amax(1, keepdim=True)
     return 2 * (x - mn) / (mx - mn) - 1
 
@@ -61,10 +61,10 @@ def score_record(model, x, r_index, device, want_map=False, chunk=3):
     beats = [int(r) for r in r_index if 200 < r < 4800 - 400]
     if not beats:
         return np.zeros((0, 3, 5), np.float32), None
-    loc = minmax_t(torch.stack([ori[0, r - 140:r + 340] for r in beats]))          # (M, 480, 12)
+    loc = minmax_t(torch.stack([ori[0, r - 140:r + 340] for r in beats]))
     gm = global_masks(device); J = len(gm); M = len(beats)
-    mg = torch.stack([g[0] * ~gm[j] for j in range(J)])                              # (J, 4800, 12)
-    ml = loc.clone().unsqueeze(1).repeat(1, J, 1, 1)                                  # (M, J, 480, 12)
+    mg = torch.stack([g[0] * ~gm[j] for j in range(J)])
+    ml = loc.clone().unsqueeze(1).repeat(1, J, 1, 1)
     for j in range(J):
         ml[:, j, CUTIDX[j % 5]:CUTIDX[j % 5] + 100, :] = 0
     G = mg.unsqueeze(0).expand(M, J, 4800, 12).reshape(M * J, 4800, 12)
@@ -78,8 +78,8 @@ def score_record(model, x, r_index, device, want_map=False, chunk=3):
                         ge.mean((1, 2)), le.mean((1, 2))], -1).view(M, J, 5).cpu().numpy()
     amap = None
     if want_map:
-        sub = (torch.exp(-gv) * ge + te).view(M, J, 4800, 12).sum(1) / 3               # per beat
-        glob = sub.mean(0)                                                                 # / valid_rpeak_cnt
+        sub = (torch.exp(-gv) * ge + te).view(M, J, 4800, 12).sum(1) / 3
+        glob = sub.mean(0)
         local_all = torch.zeros((5000, 12), device=device)
         lw = (torch.exp(-lv) * le).view(M, J, 480, 12).sum(1)
         for b, r in enumerate(beats):
@@ -91,7 +91,7 @@ def score_record(model, x, r_index, device, want_map=False, chunk=3):
 
 
 AGGREGATIONS = {
-    "jiang_mean": lambda c: (c[:, :, 0] + c[:, :, 1] + c[:, :, 2]).mean(1).mean(),   # as test.py
+    "jiang_mean": lambda c: (c[:, :, 0] + c[:, :, 1] + c[:, :, 2]).mean(1).mean(),
     "paper_sum_beats": lambda c: (c[:, :, 0] + c[:, :, 1] + c[:, :, 2]).mean(1).sum(),
     "max_beat": lambda c: (c[:, :, 0] + c[:, :, 1] + c[:, :, 2]).mean(1).max(),
     "median_beat": lambda c: np.median((c[:, :, 0] + c[:, :, 1] + c[:, :, 2]).mean(1)),

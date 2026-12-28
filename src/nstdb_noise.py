@@ -25,7 +25,7 @@ def load(nstdb_dir):
     if not _NOISE:
         for t in TYPES:
             x = wfdb.rdsamp(str(Path(nstdb_dir) / t))[0]
-            _NOISE[t] = resample_poly(x, 25, 18, axis=0)            # 360 Hz -> 500 Hz
+            _NOISE[t] = resample_poly(x, 25, 18, axis=0)
     return _NOISE
 
 

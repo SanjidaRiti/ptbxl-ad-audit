@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 
 SPLITS_DIR = Path(__file__).resolve().parents[1] / "splits"
-AGE_CAP = 90          # PTB-XL stores ages above 89 as 300; they are pooled as 90
+AGE_CAP = 90
 
 
 def load_split(name="S1"):

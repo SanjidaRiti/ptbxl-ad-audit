@@ -17,9 +17,6 @@ PTB = Path([p for p in glob.glob("/kaggle/input/**/ptbxl_database.csv", recursiv
 CACHE = sorted(glob.glob("/kaggle/input/**/cache/ecgad/index.csv", recursive=True))
 print("package:", PKG, "\nPTB-XL :", PTB, "\ncache  :", CACHE[0] if CACHE else "NOT FOUND (jobs will filter on the fly, ~40 min each)", flush=True)
 
-# ---- jobs: SESSION = 1..5 ------------------------------------------------------------------------------
-# 1: S1 seed 0 (+ NSTDB noise, + localisation)   2: S1 seeds 1-2 (+ checkpoint tracking; noise on seed 1), S0 seed 0
-# 3: S0 seeds 1-2, S2 seeds 0-2                  4: S1 seeds 3-4 (+ tracking)   5: alternative filters, S1 seeds 0-2
 SESSION = 1
 
 
@@ -27,7 +24,7 @@ def J(m, split, seed, noise=False, track=False, bench=True, filt="ecgad"):
     return dict(m=m, split=split, seed=seed, noise=noise, track=track, bench=bench, filt=filt)
 
 
-TS = ("tsrnet", "stae")                      # long jobs first in each block, MCF (short) fills the gaps
+TS = ("tsrnet", "stae")
 PLAN = {
     1: [J(m, "S1", 0, noise=True) for m in TS] + [J("mcf", "S1", 0, noise=True)],
     2: [J(m, "S1", 1, noise=True, track=True) for m in TS] + [J(m, "S1", 2, track=True) for m in TS]
@@ -67,7 +64,7 @@ while queue or any(v is not None for v in running.values()):
             job = queue.pop(0); name = name_of(job)
             print(f"[gpu{g}] start {name} at {(time.time() - t0) / 60:.0f} min", flush=True)
             running[g] = (subprocess.Popen(cmd(job, g), stdout=open(f"/kaggle/working/{name}.stdout", "a"), stderr=subprocess.STDOUT), name)
-    if time.time() - last >= 600:                                   # progress every 10 min (visible in the version log)
+    if time.time() - last >= 600:
         last = time.time()
         for v in running.values():
             if v is None: continue

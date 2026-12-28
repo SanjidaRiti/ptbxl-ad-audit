@@ -1,14 +1,9 @@
 #!/usr/bin/env bash
-# Fetch everything this repository does NOT redistribute, into data/ and external/.
-#   - the three published codebases, pinned to the exact commits audited in the paper
-#   - PTB-XL v1.0.3 (PhysioNet, CC BY 4.0, ~3 GB)
-#   - MIT-BIH Noise Stress Test Database records bw, em, ma (PhysioNet)
-# The released MCF data, checkpoint and localisation benchmark must be downloaded by hand (Google Drive), see README.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p external data
 
-clone() {  # url dir commit
+clone() {
   if [ ! -d "external/$2/.git" ]; then git clone -q "$1" "external/$2"; fi
   git -C "external/$2" checkout -q "$3"
   echo "external/$2 @ $(git -C "external/$2" rev-parse --short HEAD)"

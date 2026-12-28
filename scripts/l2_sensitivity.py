@@ -71,7 +71,6 @@ if "noise" in parts:
             if not f.exists():
                 np.save(f, np.stack(Parallel(n_jobs=8, batch_size=32)(delayed(noisy_ds)(e, t, snr) for e in te_ids)))
             noisy[(t, snr)] = np.load(f); log("noisy test set ready", t, snr)
-    # PCA once, AE seeds 0-4 trained once each (weights saved), then all 9 noise conditions
     if not all(done("pca", f"noise_{t}_{snr}dB", 0) for t in TYPES for snr in SNRS):
         p = fit_pca(Xtr)
         for (t, snr), Xn in noisy.items():

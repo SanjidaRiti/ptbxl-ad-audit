@@ -54,7 +54,7 @@ else:
         x = np.asarray(X[i])
         if a.variant == "bench_normals_filtered" and ids.preprocessing[i] == "raw":
             x = ecgad_filter(x)
-        x = minmax(x)                                     # PixelTestSet normalisation
+        x = minmax(x)
         r, ok = rpeaks(x[:, 1])
         c, m = score_record(model, x, r, dev, want_map=True)
         out["comps"].append(c); out["rpeak_ok"].append(ok); maps[i] = m

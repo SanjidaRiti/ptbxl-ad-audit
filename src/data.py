@@ -39,7 +39,7 @@ def signals(ecg_ids, filt="ecgad", norm="minmax", fs_out=100, cache=None):
         order = np.argsort(rows)
         tmp = np.empty((len(rows), 5000, 12), np.float32); tmp[order] = C[rows[order]]
         X[inc] = tmp
-        if (~inc).any():                       # records not cached (no superclass in v1.0.3)
+        if (~inc).any():
             from preprocess import ecgad_filter
             df, _ = load_meta()
             for i in np.where(~inc)[0]:

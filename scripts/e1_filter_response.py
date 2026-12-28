@@ -15,22 +15,20 @@ filters = {"HP 1 Hz (Butter-2)": butter(2, 1 / (fs / 2), "high"),
            "LP 25 Hz (Butter-2)": butter(2, 25 / (fs / 2), "low"),
            "Notch 35 Hz, Q=30 (conventional)": iirnotch(35, Q=30, fs=fs)}
 w = np.linspace(0.01, fs / 2, 20000)
-H = {k: np.abs(freqz(b, a, worN=w, fs=fs)[1]) ** 2 for k, (b, a) in filters.items()}  # filtfilt -> squared
+H = {k: np.abs(freqz(b, a, worN=w, fs=fs)[1]) ** 2 for k, (b, a) in filters.items()}
 chain = H["HP 1 Hz (Butter-2)"] * H["Notch 35 Hz, Q=0.005"] * H["LP 25 Hz (Butter-2)"]
 chain_no_notch = H["HP 1 Hz (Butter-2)"] * H["LP 25 Hz (Butter-2)"]
-db = lambda x: 10 * np.log10(np.maximum(x, 1e-12)) * 1  # |H|^2 already power
+db = lambda x: 10 * np.log10(np.maximum(x, 1e-12)) * 1
 probe = [0.5, 1, 2, 5, 10, 15, 20, 25, 30, 35, 40, 50, 60, 100]
 tab = {f"{f} Hz": dict(chain_dB=round(float(db(np.interp(f, w, chain))), 2),
                       notch_only_dB=round(float(db(np.interp(f, w, H["Notch 35 Hz, Q=0.005"]))), 2),
                       chain_without_notch_dB=round(float(db(np.interp(f, w, chain_no_notch))), 2)) for f in probe}
 b, a = filters["Notch 35 Hz, Q=0.005"]
-# effective passband of chain: -3 dB points
 above = w[db(chain) > db(chain).max() - 3]
 summary = dict(notch_coefficients=dict(b=b.tolist(), a=a.tolist()), notch_bandwidth_Hz=35 / 0.005,
                chain_peak_gain_dB=float(db(chain).max()), chain_peak_freq_Hz=float(w[np.argmax(chain)]),
                chain_minus3dB_band_Hz=[float(above.min()), float(above.max())], response=tab)
 
-# Empirical: energy retained on real ECGs, and QRS amplitude
 df_ids = [1, 2, 3, 100, 1000, 5000, 10000, 15000, 20000, 21000]
 ratios = []
 for i in df_ids:

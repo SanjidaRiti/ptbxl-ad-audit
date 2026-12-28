@@ -29,7 +29,6 @@ for s, r in runs.items():
 res = pd.DataFrame(rows)
 res.to_csv(TABLES / "1a_hashseed_sweep.csv", index=False)
 
-# Per-record: fraction of seeds in which a record is called normal
 tr_freq = pd.Series(0, index=df.index[df.strat_fold != 10])
 te_norm_freq = pd.Series(0.0, index=df.index[df.strat_fold == 10])
 for r in runs.values():

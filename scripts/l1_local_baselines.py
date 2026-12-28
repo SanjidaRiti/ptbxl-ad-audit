@@ -57,7 +57,7 @@ for split in a.splits.split(","):
         t0 = time.time(); n_log = len(log)
         Xtr = signals(tr.ecg_id.values, a.filt, a.norm); Xev = signals(ev.ecg_id.values, a.filt, a.norm)
         Xva = Xev[((ev.subset == "val") & (ev.label == 0)).values]
-        if "pca" in a.methods and seed == seeds[0]:               # deterministic: one run
+        if "pca" in a.methods and seed == seeds[0]:
             p = PCA(n_components=0.95, svd_solver="full").fit(Xtr.reshape(len(Xtr), -1))
             Z = Xev.reshape(len(Xev), -1)
             ev["score"] = ((p.inverse_transform(p.transform(Z)) - Z) ** 2).mean(1); save_scores("pca", split, 0, ev, a.variant)
