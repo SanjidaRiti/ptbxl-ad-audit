@@ -1,0 +1,11 @@
+# Versions used for the paper (local CPU part: Python 3.9). The Kaggle GPU part installs heartpy==1.2.7 itself.
+# evaluate.py, protocol/ and tests/ need only the first four packages.
+numpy==2.0.2
+pandas==2.3.3
+scipy==1.13.1
+scikit-learn==1.6.1
+torch==2.8.0
+wfdb==4.3.1
+heartpy==1.2.7
+matplotlib==3.9.4
+joblib

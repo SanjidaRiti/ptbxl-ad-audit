@@ -1,0 +1,12 @@
+# downloaded inputs (see setup/fetch_external.sh)
+data/
+external/
+# regenerated working files
+build/
+results/raw/
+__pycache__/
+*.pyc
+.DS_Store
+# outputs written by the scripts
+results/
+figures/

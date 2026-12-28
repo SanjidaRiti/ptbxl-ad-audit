@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use these splits or this protocol, please cite the paper below."
+title: "PTB-XL ECG anomaly detection audit: splits and age-matched evaluation protocol"
+type: software
+license: MIT
+authors:
+  - {family-names: Akter, given-names: Sanjida, affiliation: "Institute of Information Technology, Jahangirnagar University"}
+  - {family-names: Al Mamun, given-names: Shamim, affiliation: "Institute of Information Technology, Jahangirnagar University"}
